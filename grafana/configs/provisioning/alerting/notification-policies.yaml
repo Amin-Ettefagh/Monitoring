@@ -1,0 +1,14 @@
+apiVersion: 1
+
+policies:
+  - orgId: 1
+    receiver: molab-webhook-stub
+    group_by:
+      - grafana_folder
+      - alertname
+    routes:
+      - receiver: molab-webhook-stub
+        object_matchers:
+          - - severity
+            - =
+            - warning

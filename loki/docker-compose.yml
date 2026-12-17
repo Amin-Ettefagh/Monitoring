@@ -1,0 +1,62 @@
+name: molab-loki
+
+services:
+  loki:
+    image: grafana/loki:3.3.2
+    container_name: molab-loki
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    ports:
+      - "127.0.0.1:23100:3100"
+    volumes:
+      - ./configs/application/loki-config.yml:/etc/loki/local-config.yaml:ro
+      - molab_loki_data:/loki
+    networks:
+      - molab_loki_net
+      - molab_demo_net
+      - molab_grafana_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3100/ready | grep -q ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+
+  promtail:
+    image: grafana/promtail:3.3.2
+    container_name: molab-promtail
+    restart: unless-stopped
+    command: ["-config.file=/etc/promtail/config.yml"]
+    volumes:
+      - ./configs/application/promtail-config.yml:/etc/promtail/config.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - molab_loki_net
+      - molab_demo_net
+    depends_on:
+      loki:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+
+networks:
+  molab_loki_net:
+    name: molab_loki_net
+  molab_grafana_net:
+    name: molab_grafana_net
+  molab_demo_net:
+    external: true
+    name: molab_demo_net
+
+volumes:
+  molab_loki_data:
+    name: molab_loki_data

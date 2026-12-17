@@ -1,0 +1,50 @@
+name: molab-nagios
+
+services:
+  nagios:
+    image: jasonrivers/nagios:4.4.14
+    container_name: molab-nagios
+    restart: unless-stopped
+    environment:
+      NAGIOSADMIN_USER: ${NAGIOSADMIN_USER:-nagiosadmin}
+      NAGIOSADMIN_PASS: ${NAGIOSADMIN_PASS:-Molab_Nagios_9x!Qp72}
+      NAGIOS_TIMEZONE: ${NAGIOS_TIMEZONE:-Asia/Tehran}
+    ports:
+      - "127.0.0.1:28087:80"
+    volumes:
+      - ./configs/conf.d:/opt/nagios/etc/conf.d:ro
+      - molab_nagios_var:/opt/nagios/var
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - molab_nagios_net
+      - molab_demo_net
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "code=$$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/nagios/); echo $$code | grep -qE '401|200|302'",
+        ]
+      interval: 20s
+      timeout: 10s
+      retries: 12
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+        reservations:
+          memory: 256M
+
+networks:
+  molab_nagios_net:
+    name: molab_nagios_net
+    driver: bridge
+  molab_demo_net:
+    external: true
+    name: ${DEMO_NETWORK:-molab_demo_net}
+
+volumes:
+  molab_nagios_var:
+    name: molab_nagios_var

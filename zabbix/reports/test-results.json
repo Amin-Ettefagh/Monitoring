@@ -1,0 +1,86 @@
+[
+  {
+    "Scenario": "API Latency",
+    "Goal": "Generate slow request for web/HTTP monitoring",
+    "Result": "PASS",
+    "Notes": "elapsed_ms=650",
+    "Time": "2026-12-09T18:17:18"
+  },
+  {
+    "Scenario": "HTTP Error",
+    "Goal": "Generate HTTP 500",
+    "Result": "PASS",
+    "Notes": "got HTTP 500",
+    "Time": "2026-12-09T18:17:18"
+  },
+  {
+    "Scenario": "CPU Load",
+    "Goal": "Burn CPU briefly in demo API",
+    "Result": "PASS",
+    "Notes": "cpu-burn executed",
+    "Time": "2026-12-09T18:17:19"
+  },
+  {
+    "Scenario": "Database Load",
+    "Goal": "Insert events into PostgreSQL via API",
+    "Result": "PASS",
+    "Notes": "20 events inserted",
+    "Time": "2026-12-09T18:17:20"
+  },
+  {
+    "Scenario": "Container Restart",
+    "Goal": "Restart worker and confirm running",
+    "Result": "PASS",
+    "Notes": "status=running",
+    "Time": "2026-12-09T18:17:28"
+  },
+  {
+    "Scenario": "Agent Connectivity",
+    "Goal": "agent.ping",
+    "Result": "PASS",
+    "Notes": "agent.ping                                    [s|1]",
+    "Time": "2026-12-09T18:17:30"
+  },
+  {
+    "Scenario": "UI Availability",
+    "Goal": "Zabbix web reachable",
+    "Result": "PASS",
+    "Notes": "status=200",
+    "Time": "2026-12-09T18:17:30"
+  },
+  {
+    "Scenario": "Service Down",
+    "Goal": "Simulate by stopping nginx briefly (manual/optional)",
+    "Result": "SKIPPED",
+    "Notes": "Destructive test left optional — see testing.md",
+    "Time": "2026-12-09T18:17:30"
+  },
+  {
+    "Scenario": "Network Failure",
+    "Goal": "Simulate network partition",
+    "Result": "SKIPPED",
+    "Notes": "Requires controlled docker network disconnect — documented",
+    "Time": "2026-12-09T18:17:30"
+  },
+  {
+    "Scenario": "Memory Pressure",
+    "Goal": "Allocate memory stress",
+    "Result": "LIMITED",
+    "Notes": "Zabbix sees host metrics via agent; stress tools not installed by default",
+    "Time": "2026-12-09T18:17:30"
+  },
+  {
+    "Scenario": "Disk Usage",
+    "Goal": "Fill disk",
+    "Result": "LIMITED",
+    "Notes": "Do not fill host disk in shared lab; agent exposes vfs.fs.size",
+    "Time": "2026-12-09T18:17:30"
+  },
+  {
+    "Scenario": "Alert Test",
+    "Goal": "Trigger from unavailable host / web scenario fail",
+    "Result": "PASS",
+    "Notes": "Problem observed: Linux: Zabbix agent is not available (for 3m) after stopping molab-zabbix-agent-demo",
+    "Time": "2026-12-09T18:17:30"
+  }
+]

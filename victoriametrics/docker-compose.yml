@@ -1,0 +1,63 @@
+name: molab-victoriametrics
+
+services:
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:v1.108.1
+    container_name: molab-victoriametrics
+    restart: unless-stopped
+    command:
+      - --storageDataPath=/victoria-metrics-data
+      - --httpListenAddr=:8428
+      - --retentionPeriod=15d
+    ports:
+      - "127.0.0.1:8428:8428"
+    volumes:
+      - molab_vm_data:/victoria-metrics-data
+    networks:
+      - molab_vm_net
+      - molab_prometheus_net
+      - molab_demo_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8428/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+
+  vmagent:
+    image: victoriametrics/vmagent:v1.108.1
+    container_name: molab-vmagent
+    restart: unless-stopped
+    command:
+      - --promscrape.config=/etc/vmagent/scrape.yml
+      - --remoteWrite.url=http://victoriametrics:8428/api/v1/write
+    volumes:
+      - ./configs/application/scrape.yml:/etc/vmagent/scrape.yml:ro
+    depends_on:
+      - victoriametrics
+    networks:
+      - molab_vm_net
+      - molab_demo_net
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+
+networks:
+  molab_vm_net:
+    name: molab_vm_net
+  molab_prometheus_net:
+    external: true
+    name: molab_prometheus_net
+  molab_demo_net:
+    external: true
+    name: molab_demo_net
+
+volumes:
+  molab_vm_data:
+    name: molab_vm_data

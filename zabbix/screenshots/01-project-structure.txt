@@ -1,0 +1,37 @@
+Folder PATH listing
+Volume serial number is 3E95-9394
+C:\USERS\SAMAN\DESKTOP\MONITORING\ZABBIX
+�   .env
+�   .env.example
+�   docker-compose.yml
+�   
++---configs
+�   +---alerts
+�   �       media-email.example.md
+�   �       
+�   +---application
+�   �       server.conf
+�   �       
+�   +---dashboards
+�   +---exporters
+�           agent2-demo.conf
+�           agent2.conf
+�           
++---data
+�       .gitkeep
+�       
++---docs
++---reports
++---screenshots
+�       01-project-structure.txt
+�       06-login-page.png
+�       07-main-dashboard.png
+�       
++---scripts
+        backup.ps1
+        bootstrap-zabbix.ps1
+        health-check.ps1
+        start.ps1
+        stop.ps1
+        test-scenarios.ps1
+        

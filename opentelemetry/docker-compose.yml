@@ -1,0 +1,37 @@
+name: molab-otel
+
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.114.0
+    container_name: molab-otel-collector
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    ports:
+      - "127.0.0.1:24417:4317"
+      - "127.0.0.1:24418:4318"
+      - "127.0.0.1:28889:8889"
+    volumes:
+      - ./configs/application/otel-collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+    networks:
+      - molab_otel_net
+      - molab_demo_net
+      - molab_jaeger_net
+    healthcheck:
+      test: ["CMD", "/otelcol-contrib", "--version"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 384M
+
+networks:
+  molab_otel_net:
+    name: molab_otel_net
+  molab_demo_net:
+    external: true
+  molab_jaeger_net:
+    external: true

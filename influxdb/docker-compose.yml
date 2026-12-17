@@ -1,0 +1,64 @@
+name: molab-influxdb
+
+services:
+  influxdb:
+    image: influxdb:2.7.11
+    container_name: molab-influxdb
+    restart: unless-stopped
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUX_USER:-molab}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:?set password}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUX_ORG:-molab}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUX_BUCKET:-metrics}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:?set token}
+    ports:
+      - "127.0.0.1:8086:8086"
+    volumes:
+      - molab_influx_data:/var/lib/influxdb2
+    networks:
+      - molab_influx_net
+      - molab_demo_net
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+
+  telegraf:
+    image: telegraf:1.32.3
+    container_name: molab-telegraf
+    restart: unless-stopped
+    environment:
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG:-molab}
+      INFLUX_BUCKET: ${INFLUX_BUCKET:-metrics}
+    volumes:
+      - ./configs/application/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+    depends_on:
+      influxdb:
+        condition: service_healthy
+    networks:
+      - molab_influx_net
+      - molab_demo_net
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+
+networks:
+  molab_influx_net:
+    name: molab_influx_net
+  molab_demo_net:
+    external: true
+
+volumes:
+  molab_influx_data:
+    name: molab_influx_data

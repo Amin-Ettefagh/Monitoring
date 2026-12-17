@@ -1,0 +1,53 @@
+name: molab-jaeger
+
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    container_name: molab-jaeger
+    restart: unless-stopped
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+      SPAN_STORAGE_TYPE: memory
+    ports:
+      - "127.0.0.1:16686:16686"
+      - "127.0.0.1:14317:4317"
+      - "127.0.0.1:14318:4318"
+      - "127.0.0.1:14268:14268"
+    networks:
+      - molab_jaeger_net
+      - molab_demo_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:16686/ | head -c 10 | grep -q ."]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 512M
+
+  tracegen:
+    image: jaegertracing/jaeger-tracegen:1.62.0
+    container_name: molab-jaeger-tracegen
+    restart: unless-stopped
+    command: ["-workers", "1", "-pause", "1s", "-duration", "24h"]
+    environment:
+      JAEGER_AGENT_HOST: jaeger
+      JAEGER_AGENT_PORT: "6831"
+    depends_on:
+      - jaeger
+    networks:
+      - molab_jaeger_net
+    deploy:
+      resources:
+        limits:
+          cpus: "0.20"
+          memory: 64M
+
+networks:
+  molab_jaeger_net:
+    name: molab_jaeger_net
+  molab_demo_net:
+    external: true

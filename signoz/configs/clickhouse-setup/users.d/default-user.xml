@@ -1,0 +1,14 @@
+<clickhouse>
+  <!-- Lab: allow default user from Docker network (image default is localhost-only). -->
+  <users>
+    <default>
+      <password></password>
+      <networks>
+        <ip>::/0</ip>
+      </networks>
+      <profile>default</profile>
+      <quota>default</quota>
+      <access_management>1</access_management>
+    </default>
+  </users>
+</clickhouse>

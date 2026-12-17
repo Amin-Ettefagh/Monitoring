@@ -1,0 +1,6 @@
+NAME                      IMAGE                                        COMMAND                  SERVICE             CREATED         STATUS                   PORTS
+molab-zabbix-agent        zabbix/zabbix-agent2:alpine-7.0.9            "/usr/bin/docker-ent…"   zabbix-agent        5 minutes ago   Up 5 minutes (healthy)   10050/tcp, 31999/tcp
+molab-zabbix-agent-demo   zabbix/zabbix-agent2:alpine-7.0.9            "/usr/bin/docker-ent…"   zabbix-agent-demo   5 minutes ago   Up 5 minutes (healthy)   10050/tcp, 31999/tcp
+molab-zabbix-postgres     postgres:16.6-alpine                         "docker-entrypoint.s…"   zabbix-postgres     5 minutes ago   Up 5 minutes (healthy)   5432/tcp
+molab-zabbix-server       zabbix/zabbix-server-pgsql:alpine-7.0.9      "/usr/bin/docker-ent…"   zabbix-server       5 minutes ago   Up 5 minutes (healthy)   127.0.0.1:28051->10051/tcp
+molab-zabbix-web          zabbix/zabbix-web-nginx-pgsql:alpine-7.0.9   "docker-entrypoint.sh"   zabbix-web          5 minutes ago   Up 5 minutes (healthy)   127.0.0.1:28080->8080/tcp

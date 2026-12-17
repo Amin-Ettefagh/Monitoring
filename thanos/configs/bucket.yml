@@ -1,0 +1,5 @@
+# Optional FILESYSTEM object storage for future store-gateway / compactor.
+# Lab MVP (Query + Sidecar) does not require this file at runtime.
+type: FILESYSTEM
+config:
+  directory: /var/thanos/bucket

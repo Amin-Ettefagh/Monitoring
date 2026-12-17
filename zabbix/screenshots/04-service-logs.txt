@@ -1,0 +1,40 @@
+molab-zabbix-server  |    292:20261209:144126.003 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    293:20261209:144126.004 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    295:20261209:144131.002 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    295:20261209:144131.003 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    291:20261209:144136.002 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    295:20261209:144136.004 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    295:20261209:144141.002 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    295:20261209:144141.004 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    292:20261209:144146.002 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    295:20261209:144146.003 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    291:20261209:144151.002 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    293:20261209:144151.004 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    295:20261209:144156.003 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    291:20261209:144156.006 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    293:20261209:144201.004 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    292:20261209:144201.004 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    293:20261209:144206.002 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    293:20261209:144206.004 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    295:20261209:144211.017 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    293:20261209:144211.018 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    295:20261209:144216.002 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    295:20261209:144216.003 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    291:20261209:144221.002 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    292:20261209:144221.003 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    294:20261209:144226.001 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    295:20261209:144226.003 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    292:20261209:144231.001 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    294:20261209:144231.002 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    294:20261209:144236.003 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    294:20261209:144236.005 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    293:20261209:144241.002 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    294:20261209:144241.003 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    294:20261209:144246.002 cannot send list of active checks to "192.168.160.9": host [molab-zabbix-agent] not found
+molab-zabbix-server  |    293:20261209:144246.003 cannot send list of active checks to "192.168.160.10": host [molab-demo-host] not found
+molab-zabbix-server  |    325:20261209:144248.024 enabling Zabbix agent checks on host "molab-demo-host": interface became available
+molab-zabbix-server  |    325:20261209:144248.028 enabling Zabbix agent checks on host "molab-zabbix-agent": interface became available
+molab-zabbix-server  |    277:20261209:144317.030 item "molab-zabbix-agent:system.sw.packages.get" became not supported: Cannot obtain package information.
+molab-zabbix-server  |    277:20261209:144328.026 item "molab-demo-host:system.sw.packages.get" became not supported: Cannot obtain package information.
+molab-zabbix-server  |    325:20261209:144423.024 enabling Zabbix agent checks on host "Zabbix server": interface became available
+molab-zabbix-server  |    277:20261209:144433.093 item "Zabbix server:system.sw.packages.get" became not supported: Cannot obtain package information.

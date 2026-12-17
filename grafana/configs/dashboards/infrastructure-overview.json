@@ -1,0 +1,65 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Targets UP",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "count(up == 1)", "refId": "A" }],
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Targets DOWN",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "expr": "count(up == 0) OR on() vector(0)", "refId": "A" }],
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "id": 2
+    },
+    {
+      "type": "timeseries",
+      "title": "Node CPU (idle inverse approx)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [{ "expr": "100 - (avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)", "legendFormat": "{{instance}}", "refId": "A" }],
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "id": 3
+    },
+    {
+      "type": "timeseries",
+      "title": "Demo API request rate",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [{ "expr": "sum by (endpoint) (rate(demo_http_requests_total[1m]))", "legendFormat": "{{endpoint}}", "refId": "A" }],
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "id": 4
+    },
+    {
+      "type": "timeseries",
+      "title": "Blackbox probe success",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [{ "expr": "probe_success", "legendFormat": "{{instance}}", "refId": "A" }],
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "id": 5
+    },
+    {
+      "type": "timeseries",
+      "title": "Container CPU usage rate",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [{ "expr": "topk(5, rate(container_cpu_usage_seconds_total{name!=\"\"}[5m]))", "legendFormat": "{{name}}", "refId": "A" }],
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "id": 6
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["molab", "infrastructure"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "title": "Infrastructure Overview",
+  "uid": "molab-infra-overview",
+  "version": 1
+}

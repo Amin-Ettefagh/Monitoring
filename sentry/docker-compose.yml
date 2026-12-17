@@ -1,0 +1,100 @@
+# Sentry-compatible (GlitchTip) — شبکه اختصاصی تا DNS با demo تداخل نکند
+name: molab-sentry
+
+x-gt-env: &gt-env
+  DATABASE_URL: postgres://glitchtip:${POSTGRES_PASSWORD:-Molab_Sentry_Pg_9x!Qp72}@sentry-postgres:5432/glitchtip
+  REDIS_URL: redis://sentry-redis:6379/0
+  SECRET_KEY: ${SECRET_KEY:-change-me-molab-sentry-secret-key-32chars}
+  PORT: "8000"
+  GLITCHTIP_DOMAIN: http://127.0.0.1:${SENTRY_UI_PORT:-28088}
+  CSRF_TRUSTED_ORIGINS: http://127.0.0.1:${SENTRY_UI_PORT:-28088}
+  ENABLE_OPEN_USER_REGISTRATION: "true"
+  DEFAULT_FROM_EMAIL: sentry@molab.local
+  EMAIL_URL: consolemail://
+  CELERY_WORKER_AUTOSCALE: "1,2"
+
+services:
+  sentry-postgres:
+    image: postgres:16.6-alpine
+    container_name: molab-sentry-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-Molab_Sentry_Pg_9x!Qp72}
+      POSTGRES_DB: glitchtip
+    volumes:
+      - molab_sentry_pg:/var/lib/postgresql/data
+    networks:
+      - molab_sentry_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glitchtip -d glitchtip"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    deploy:
+      resources:
+        limits: { cpus: "0.50", memory: 512M }
+
+  sentry-redis:
+    image: redis:7.4.2-alpine
+    container_name: molab-sentry-redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    networks:
+      - molab_sentry_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 128M }
+
+  web:
+    image: glitchtip/glitchtip:v4.2.2
+    container_name: molab-sentry-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SENTRY_UI_PORT:-28088}:8000"
+    environment:
+      <<: *gt-env
+    depends_on:
+      sentry-postgres: { condition: service_healthy }
+      sentry-redis: { condition: service_healthy }
+    networks:
+      - molab_sentry_net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/0/')\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 15
+      start_period: 90s
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 768M }
+
+  worker:
+    image: glitchtip/glitchtip:v4.2.2
+    container_name: molab-sentry-worker
+    restart: unless-stopped
+    command: ./bin/run-celery-with-beat.sh
+    environment:
+      <<: *gt-env
+    depends_on:
+      sentry-postgres: { condition: service_healthy }
+      sentry-redis: { condition: service_healthy }
+    networks:
+      - molab_sentry_net
+    deploy:
+      resources:
+        limits: { cpus: "0.75", memory: 512M }
+
+networks:
+  molab_sentry_net:
+    name: molab_sentry_net
+
+volumes:
+  molab_sentry_pg:
+    name: molab_sentry_pg

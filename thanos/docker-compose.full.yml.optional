@@ -1,0 +1,167 @@
+name: molab-thanos
+
+services:
+  minio:
+    image: elestio/minio:latest
+    container_name: molab-thanos-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-molab_thanos}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${MINIO_API_PORT:-29000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-29001}:9001"
+    volumes:
+      - molab_thanos_minio_data:/data
+    networks:
+      - molab_demo_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 25s
+
+  minio-init:
+    image: amazon/aws-cli:2.22.12
+    container_name: molab-thanos-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        aws --endpoint-url http://molab-thanos-minio:9000 s3 mb s3://thanos 2>/dev/null || true
+        aws --endpoint-url http://molab-thanos-minio:9000 s3 ls
+    environment:
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-molab_thanos}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      AWS_DEFAULT_REGION: us-east-1
+    networks:
+      - molab_demo_net
+    restart: "no"
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: molab-thanos-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.min-block-duration=2h
+      - --storage.tsdb.max-block-duration=2h
+      - --web.enable-lifecycle
+      - --web.enable-admin-api
+    ports:
+      - "127.0.0.1:${THANOS_PROMETHEUS_PORT:-29095}:9090"
+    volumes:
+      - ./configs/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - molab_thanos_prom_data:/prometheus
+    networks:
+      - molab_demo_net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/healthy"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+
+  thanos-sidecar:
+    image: quay.io/thanos/thanos:v0.37.2
+    container_name: molab-thanos-sidecar
+    restart: unless-stopped
+    command:
+      - sidecar
+      - --prometheus.url=http://molab-thanos-prometheus:9090
+      - --tsdb.path=/prometheus
+      - --objstore.config-file=/etc/thanos/bucket.yaml
+      - --grpc-address=0.0.0.0:10901
+      - --http-address=0.0.0.0:10902
+    volumes:
+      - molab_thanos_prom_data:/prometheus:ro
+      - ./configs/bucket.yaml:/etc/thanos/bucket.yaml:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    networks:
+      - molab_demo_net
+
+  thanos-store:
+    image: quay.io/thanos/thanos:v0.37.2
+    container_name: molab-thanos-store
+    restart: unless-stopped
+    user: "0:0"
+    command:
+      - store
+      - --data-dir=/var/thanos/store
+      - --objstore.config-file=/etc/thanos/bucket.yaml
+      - --grpc-address=0.0.0.0:10905
+    volumes:
+      - ./configs/bucket.yaml:/etc/thanos/bucket.yaml:ro
+      - molab_thanos_store_data:/var/thanos/store
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+    networks:
+      - molab_demo_net
+
+  thanos-compact:
+    image: quay.io/thanos/thanos:v0.37.2
+    container_name: molab-thanos-compact
+    restart: unless-stopped
+    user: "0:0"
+    command:
+      - compact
+      - --objstore.config-file=/etc/thanos/bucket.yaml
+      - --data-dir=/compact-data
+      - --retention.resolution-raw=30d
+      - --wait
+    volumes:
+      - ./configs/bucket.yaml:/etc/thanos/bucket.yaml:ro
+      - molab_thanos_compact_data:/compact-data
+    depends_on:
+      - thanos-sidecar
+    networks:
+      - molab_demo_net
+
+  thanos-query:
+    image: quay.io/thanos/thanos:v0.37.2
+    container_name: molab-thanos-query
+    restart: unless-stopped
+    command:
+      - query
+      - --http-address=0.0.0.0:10902
+      - --endpoint=thanos-sidecar:10901
+      - --endpoint=thanos-store:10905
+    ports:
+      - "127.0.0.1:${THANOS_QUERY_PORT:-29094}:10902"
+    depends_on:
+      - thanos-sidecar
+      - thanos-store
+    networks:
+      - molab_demo_net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:10902/-/healthy"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 25s
+
+networks:
+  molab_demo_net:
+    external: true
+    name: ${DEMO_NETWORK:-molab_demo_net}
+
+volumes:
+  molab_thanos_minio_data:
+    name: molab_thanos_minio_data
+  molab_thanos_prom_data:
+    name: molab_thanos_prom_data
+  molab_thanos_compact_data:
+    name: molab_thanos_compact_data
+  molab_thanos_store_data:
+    name: molab_thanos_store_data

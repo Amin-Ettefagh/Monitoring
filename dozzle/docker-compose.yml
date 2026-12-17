@@ -1,0 +1,31 @@
+name: molab-dozzle
+
+services:
+  dozzle:
+    image: amir20/dozzle:v8.12.4
+    container_name: molab-dozzle
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "127.0.0.1:${DOZZLE_PORT:-28089}:8080"
+    environment:
+      DOZZLE_LEVEL: info
+      DOZZLE_NO_ANALYTICS: "true"
+      DOZZLE_FILTER: name=molab-*
+    networks:
+      - molab_demo_net
+    healthcheck:
+      test: ["CMD", "/dozzle", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 8
+      start_period: 15s
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 256M }
+
+networks:
+  molab_demo_net:
+    external: true
+    name: ${DEMO_NETWORK:-molab_demo_net}

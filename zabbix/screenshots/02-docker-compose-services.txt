@@ -1,0 +1,5 @@
+zabbix-postgres
+zabbix-server
+zabbix-web
+zabbix-agent
+zabbix-agent-demo

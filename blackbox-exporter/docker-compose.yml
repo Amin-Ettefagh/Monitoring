@@ -1,0 +1,37 @@
+name: molab-blackbox
+
+services:
+  blackbox:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: molab-blackbox
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/blackbox/blackbox.yml
+    ports:
+      - "127.0.0.1:${BLACKBOX_PORT:-29115}:9115"
+    volumes:
+      - ./configs/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    networks:
+      - molab_demo_net
+      - molab_prometheus_net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9115/metrics"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          memory: 32M
+
+networks:
+  molab_demo_net:
+    external: true
+    name: ${DEMO_NETWORK:-molab_demo_net}
+  molab_prometheus_net:
+    external: true
+    name: molab_prometheus_net

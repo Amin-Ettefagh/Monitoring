@@ -1,0 +1,54 @@
+name: molab-grafana
+
+services:
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: molab-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_DEFAULT_THEME: dark
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://127.0.0.1:23000}
+      GF_INSTALL_PLUGINS: ${GRAFANA_PLUGINS:-}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      TZ: ${TZ:-Asia/Tehran}
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-23000}:3000"
+    volumes:
+      - molab_grafana_data:/var/lib/grafana
+      - ./configs/application/grafana.ini:/etc/grafana/grafana.ini:ro
+      - ./configs/provisioning:/etc/grafana/provisioning:ro
+      - ./configs/dashboards:/var/lib/grafana/dashboards:ro
+    networks:
+      - molab_grafana_net
+      - molab_demo_net
+      - molab_prometheus_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health | grep -Eq '\"database\": *\"ok\"'"]
+      interval: 20s
+      timeout: 10s
+      retries: 12
+      start_period: 45s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          memory: 128M
+
+networks:
+  molab_grafana_net:
+    name: molab_grafana_net
+    driver: bridge
+  molab_demo_net:
+    external: true
+    name: ${DEMO_NETWORK:-molab_demo_net}
+  molab_prometheus_net:
+    external: true
+    name: ${PROMETHEUS_NETWORK:-molab_prometheus_net}
+
+volumes:
+  molab_grafana_data:
+    name: molab_grafana_data

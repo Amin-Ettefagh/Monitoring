@@ -1,0 +1,7 @@
+type: S3
+config:
+  bucket: thanos
+  endpoint: molab-thanos-minio:9000
+  access_key: molab_thanos
+  secret_key: Molab_Thanos_9x!Qp72
+  insecure: true

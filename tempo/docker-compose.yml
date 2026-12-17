@@ -1,0 +1,40 @@
+name: molab-tempo
+
+services:
+  tempo:
+    image: grafana/tempo:2.7.1
+    container_name: molab-tempo
+    restart: unless-stopped
+    user: "0:0"
+    command: ["-target=all", "-config.file=/etc/tempo.yaml"]
+    ports:
+      - "127.0.0.1:${TEMPO_HTTP_PORT:-23200}:3200"
+      - "127.0.0.1:${TEMPO_OTLP_GRPC_PORT:-24347}:4317"
+      - "127.0.0.1:${TEMPO_OTLP_HTTP_PORT:-24348}:4318"
+    volumes:
+      - ./configs/tempo.yaml:/etc/tempo.yaml:ro
+      - molab_tempo_data:/var/tempo
+    networks:
+      - molab_demo_net
+      - molab_grafana_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3200/ready || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 768M }
+
+networks:
+  molab_demo_net:
+    external: true
+    name: ${DEMO_NETWORK:-molab_demo_net}
+  molab_grafana_net:
+    external: true
+    name: ${GRAFANA_NETWORK:-molab_grafana_net}
+
+volumes:
+  molab_tempo_data:
+    name: molab_tempo_data

@@ -1,0 +1,64 @@
+name: molab-exporters
+
+services:
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.17.1
+    container_name: molab-postgres-exporter
+    restart: unless-stopped
+    environment:
+      # Separate URI/user/pass avoids URL-encoding issues with special chars in password
+      DATA_SOURCE_URI: "${POSTGRES_HOST:-molab-demo-postgres}:${POSTGRES_PORT_INTERNAL:-5432}/${POSTGRES_DB:-demo}?sslmode=disable"
+      DATA_SOURCE_USER: "${POSTGRES_USER:-demo_user}"
+      DATA_SOURCE_PASS: "${POSTGRES_PASSWORD}"
+    ports:
+      - "127.0.0.1:${POSTGRES_EXPORTER_PORT:-29187}:9187"
+    networks:
+      - molab_demo_net
+      - molab_prometheus_net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9187/metrics"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          memory: 32M
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.74.0-alpine
+    container_name: molab-redis-exporter
+    restart: unless-stopped
+    environment:
+      REDIS_ADDR: "redis://${REDIS_HOST:-molab-demo-redis}:${REDIS_PORT_INTERNAL:-6379}"
+      REDIS_PASSWORD: "${REDIS_PASSWORD}"
+    ports:
+      - "127.0.0.1:${REDIS_EXPORTER_PORT:-29121}:9121"
+    networks:
+      - molab_demo_net
+      - molab_prometheus_net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9121/metrics"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          memory: 32M
+
+networks:
+  molab_demo_net:
+    external: true
+    name: ${DEMO_NETWORK:-molab_demo_net}
+  molab_prometheus_net:
+    external: true
+    name: molab_prometheus_net

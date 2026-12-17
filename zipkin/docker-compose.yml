@@ -1,0 +1,57 @@
+name: molab-zipkin
+
+services:
+  zipkin:
+    image: openzipkin/zipkin:3.4.3
+    container_name: molab-zipkin
+    restart: unless-stopped
+    environment:
+      STORAGE_TYPE: mem
+      JAVA_OPTS: -Xms128m -Xmx256m
+    ports:
+      - "127.0.0.1:9411:9411"
+    networks:
+      - molab_zipkin_net
+      - molab_demo_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9411/health | grep -q OK || wget -qO- http://127.0.0.1:9411/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 384M
+
+  zipkin-span-gen:
+    image: curlimages/curl:8.11.1
+    container_name: molab-zipkin-span-gen
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          TRACE=$$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
+          SPAN=$$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
+          TS=$$(($$(date +%s%N)/1000))
+          curl -fsS -X POST http://zipkin:9411/api/v2/spans \
+            -H 'Content-Type: application/json' \
+            -d "[{\"traceId\":\"$$TRACE\",\"id\":\"$$SPAN\",\"name\":\"demo-span\",\"kind\":\"SERVER\",\"timestamp\":$$TS,\"duration\":15000,\"localEndpoint\":{\"serviceName\":\"molab-demo\"}}]" || true
+          sleep 5
+        done
+    depends_on:
+      - zipkin
+    networks:
+      - molab_zipkin_net
+    deploy:
+      resources:
+        limits:
+          cpus: "0.10"
+          memory: 64M
+
+networks:
+  molab_zipkin_net:
+    name: molab_zipkin_net
+  molab_demo_net:
+    external: true

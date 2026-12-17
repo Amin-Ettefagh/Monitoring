@@ -1,0 +1,42 @@
+name: molab-uptime-kuma
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:1.23.16
+    container_name: molab-uptime-kuma
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Tehran}
+      UPTIME_KUMA_DISABLE_FRAME_SAMEORIGIN: "false"
+    ports:
+      - "127.0.0.1:${UPTIME_KUMA_PORT:-23001}:3001"
+    volumes:
+      - molab_uptime_kuma_data:/app/data
+    networks:
+      - molab_kuma_net
+      - molab_demo_net
+    healthcheck:
+      test: ["CMD", "node", "extra/healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 384M
+        reservations:
+          memory: 64M
+
+networks:
+  molab_kuma_net:
+    name: molab_kuma_net
+    driver: bridge
+  molab_demo_net:
+    external: true
+    name: ${DEMO_NETWORK:-molab_demo_net}
+
+volumes:
+  molab_uptime_kuma_data:
+    name: molab_uptime_kuma_data

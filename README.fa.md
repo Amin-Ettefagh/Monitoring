@@ -305,7 +305,11 @@ Monitoring/
 # ابتدا Summary تنظیمات، ظرفیت سیستم و Script را بررسی کنید.
 Get-Content .\scripts\start-all.ps1
 .\scripts\start-all.ps1
+.\scripts\setup-demo.ps1
 ```
+
+داشبورد نمونه پروژه: [MOLAB Demo Showcase](http://127.0.0.1:23000/d/molab-demo-showcase)  
+لاگین نمایش برای UIها: `amin` / `154@Amin` — جزئیات در [`ACCESS.md`](./ACCESS.md).
 
 | موج | استک‌ها |
 |---|---|

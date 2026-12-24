@@ -58,8 +58,12 @@ Set-Location grafana; .\scripts\start.ps1; Set-Location ..
 | Service | URL |
 |---|---|
 | Demo API | http://127.0.0.1:28000 |
+| Demo app | http://127.0.0.1:28081 |
 | Prometheus | http://127.0.0.1:29090 |
 | Grafana | http://127.0.0.1:23000 |
+| Showcase dashboard | http://127.0.0.1:23000/d/molab-demo-showcase |
+
+Lab UI login for the demo: `amin` / `154@Amin` (see [`ACCESS.example.md`](./ACCESS.example.md)). After stacks are up, run `.\scripts\setup-demo.ps1`.
 
 Wave start for all Docker lab stacks:
 

@@ -48,5 +48,8 @@ Start-Stack "opentelemetry"
 Write-Host "Wave 5: heavy + APM/errors"
 @("elastic-stack", "signoz", "uptrace", "sentry", "skywalking") | ForEach-Object { Start-Stack $_ }
 
+Write-Host "`n==== DEMO LOGIN + DASHBOARD ===="
+& (Join-Path $PSScriptRoot "setup-demo.ps1")
+
 Write-Host "`n==== STATUS ===="
 docker ps --filter "name=molab-" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"

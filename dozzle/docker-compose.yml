@@ -7,12 +7,14 @@ services:
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./configs/users.yml:/data/users.yml:ro
     ports:
       - "127.0.0.1:${DOZZLE_PORT:-28089}:8080"
     environment:
       DOZZLE_LEVEL: info
       DOZZLE_NO_ANALYTICS: "true"
       DOZZLE_FILTER: name=molab-*
+      DOZZLE_AUTH_PROVIDER: simple
     networks:
       - molab_demo_net
     healthcheck:

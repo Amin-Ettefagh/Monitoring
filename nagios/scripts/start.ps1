@@ -7,5 +7,7 @@ if (Test-Path "docker-compose.lab.yml") { Copy-Item "docker-compose.lab.yml" "do
 $composeFile = if (Test-Path "docker-compose.lab.yml") { "docker-compose.lab.yml" } else { "docker-compose.yml" }
 docker compose -f $composeFile --env-file .env up -d
 docker compose -f $composeFile --env-file .env ps
+docker exec molab-nagios htpasswd -cb /opt/nagios/etc/htpasswd.users amin "154@Amin" | Out-Null
+docker exec molab-nagios sed -i "s/nagiosadmin/amin/g" /opt/nagios/etc/cgi.cfg | Out-Null
 Write-Host "Nagios UI: http://127.0.0.1:28087/nagios/"
-Write-Host "Login: nagiosadmin / (see .env NAGIOSADMIN_PASS)"
+Write-Host "Login: amin / (see .env NAGIOSADMIN_PASS)"

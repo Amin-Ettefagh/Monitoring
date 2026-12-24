@@ -1,0 +1,212 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    { "title": "Demo App", "url": "http://127.0.0.1:28081", "type": "link", "icon": "external link", "targetBlank": true },
+    { "title": "Demo API", "url": "http://127.0.0.1:28000/health", "type": "link", "icon": "external link", "targetBlank": true },
+    { "title": "Prometheus", "url": "http://127.0.0.1:29090", "type": "link", "icon": "external link", "targetBlank": true },
+    { "title": "Uptime Kuma", "url": "http://127.0.0.1:23001", "type": "link", "icon": "external link", "targetBlank": true }
+  ],
+  "liveNow": false,
+  "panels": [
+    {
+      "type": "row",
+      "title": "MOLAB Demo Project — health",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "collapsed": false
+    },
+    {
+      "type": "stat",
+      "title": "Postgres",
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
+      "id": 1,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "demo_postgres_up", "refId": "A" }],
+      "fieldConfig": { "defaults": { "mappings": [{ "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }], "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }
+    },
+    {
+      "type": "stat",
+      "title": "Redis",
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 1 },
+      "id": 2,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "demo_redis_up", "refId": "A" }],
+      "fieldConfig": { "defaults": { "mappings": [{ "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }], "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }
+    },
+    {
+      "type": "stat",
+      "title": "RabbitMQ",
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 1 },
+      "id": 3,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "demo_rabbitmq_up", "refId": "A" }],
+      "fieldConfig": { "defaults": { "mappings": [{ "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }], "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }
+    },
+    {
+      "type": "stat",
+      "title": "HTTP probes OK",
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 1 },
+      "id": 4,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "count(probe_success == 1) OR on() vector(0)", "refId": "A" }],
+      "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }
+    },
+    {
+      "type": "stat",
+      "title": "Job queue length",
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 1 },
+      "id": 5,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "demo_jobs_queue_length", "refId": "A" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" }
+    },
+    {
+      "type": "stat",
+      "title": "Request rate /s",
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 1 },
+      "id": 6,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "sum(rate(demo_http_requests_total[1m]))", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "reqps", "decimals": 2 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" }
+    },
+    {
+      "type": "row",
+      "title": "Demo API traffic",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "id": 101,
+      "collapsed": false
+    },
+    {
+      "type": "timeseries",
+      "title": "Request rate by endpoint",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "id": 7,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "sum by (endpoint) (rate(demo_http_requests_total[1m]))", "legendFormat": "{{endpoint}}", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] }
+    },
+    {
+      "type": "timeseries",
+      "title": "Average latency by endpoint",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "id": 8,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "sum by (endpoint) (rate(demo_http_request_duration_seconds_sum[5m])) / clamp_min(sum by (endpoint) (rate(demo_http_request_duration_seconds_count[5m])), 0.001)", "legendFormat": "{{endpoint}}", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] }
+    },
+    {
+      "type": "timeseries",
+      "title": "p95 latency",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "id": 9,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le) (rate(demo_http_request_duration_seconds_bucket[5m])))", "legendFormat": "p95", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] }
+    },
+    {
+      "type": "timeseries",
+      "title": "Blackbox probe success",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "id": 10,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "probe_success", "legendFormat": "{{instance}}", "refId": "A" }]
+    },
+    {
+      "type": "row",
+      "title": "Demo containers and exporters",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 22 },
+      "id": 102,
+      "collapsed": false
+    },
+    {
+      "type": "timeseries",
+      "title": "Demo API process CPU",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 23 },
+      "id": 11,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "rate(process_cpu_seconds_total{job=\"molab-demo-api\"}[5m])", "legendFormat": "demo-api", "refId": "A" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Demo API memory",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 23 },
+      "id": 12,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "process_resident_memory_bytes{job=\"molab-demo-api\"}", "legendFormat": "demo-api", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] }
+    },
+    {
+      "type": "stat",
+      "title": "Postgres exporter",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 31 },
+      "id": 13,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "pg_up", "refId": "A" }],
+      "fieldConfig": { "defaults": { "mappings": [{ "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }] }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }
+    },
+    {
+      "type": "stat",
+      "title": "Redis exporter",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 31 },
+      "id": 14,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "redis_up", "refId": "A" }],
+      "fieldConfig": { "defaults": { "mappings": [{ "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }] }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }
+    },
+    {
+      "type": "stat",
+      "title": "Scrape targets UP",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 31 },
+      "id": 15,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "count(up == 1)", "refId": "A" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" }
+    },
+    {
+      "type": "stat",
+      "title": "Scrape targets DOWN",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 31 },
+      "id": 16,
+      "datasource": { "type": "prometheus", "uid": "molab-prometheus" },
+      "targets": [{ "expr": "count(up == 0) OR on() vector(0)", "refId": "A" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" }
+    },
+    {
+      "type": "row",
+      "title": "Demo logs",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 35 },
+      "id": 103,
+      "collapsed": false
+    },
+    {
+      "type": "logs",
+      "title": "Demo application logs",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 36 },
+      "id": 17,
+      "datasource": { "type": "loki", "uid": "molab-loki" },
+      "targets": [{ "expr": "{container=~\"molab-demo-.*\"}", "refId": "A" }],
+      "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending" }
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["molab", "demo", "showcase"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "MOLAB Demo Showcase",
+  "uid": "molab-demo-showcase",
+  "version": 2
+}

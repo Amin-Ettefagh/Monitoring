@@ -1,12 +1,12 @@
 {
   "editable": true,
   "panels": [
-    {"type":"timeseries","title":"Request rate by endpoint","gridPos":{"h":8,"w":12,"x":0,"y":0},"id":1,"targets":[{"expr":"sum by (endpoint) (rate(demo_http_requests_total[1m]))","legendFormat":"{{endpoint}}","refId":"A"}],"datasource":{"type":"prometheus","uid":"prometheus"}},
-    {"type":"timeseries","title":"Latency (p-ish histogram rate)","gridPos":{"h":8,"w":12,"x":12,"y":0},"id":2,"targets":[{"expr":"sum by (endpoint) (rate(demo_http_request_duration_seconds_sum[5m])) / clamp_min(sum by (endpoint) (rate(demo_http_request_duration_seconds_count[5m])), 0.001)","legendFormat":"{{endpoint}}","refId":"A"}],"datasource":{"type":"prometheus","uid":"prometheus"}},
-    {"type":"stat","title":"Postgres up","gridPos":{"h":4,"w":4,"x":0,"y":8},"id":3,"targets":[{"expr":"demo_postgres_up","refId":"A"}],"datasource":{"type":"prometheus","uid":"prometheus"}},
-    {"type":"stat","title":"Redis up","gridPos":{"h":4,"w":4,"x":4,"y":8},"id":4,"targets":[{"expr":"demo_redis_up","refId":"A"}],"datasource":{"type":"prometheus","uid":"prometheus"}},
-    {"type":"stat","title":"RabbitMQ up","gridPos":{"h":4,"w":4,"x":8,"y":8},"id":5,"targets":[{"expr":"demo_rabbitmq_up","refId":"A"}],"datasource":{"type":"prometheus","uid":"prometheus"}},
-    {"type":"timeseries","title":"Probe duration seconds","gridPos":{"h":8,"w":12,"x":12,"y":8},"id":6,"targets":[{"expr":"probe_duration_seconds","legendFormat":"{{instance}}","refId":"A"}],"datasource":{"type":"prometheus","uid":"prometheus"}}
+    {"type":"timeseries","title":"Request rate by endpoint","gridPos":{"h":8,"w":12,"x":0,"y":0},"id":1,"targets":[{"expr":"sum by (endpoint) (rate(demo_http_requests_total[1m]))","legendFormat":"{{endpoint}}","refId":"A"}],"datasource":{"type":"prometheus","uid":"molab-prometheus"}},
+    {"type":"timeseries","title":"Latency (p-ish histogram rate)","gridPos":{"h":8,"w":12,"x":12,"y":0},"id":2,"targets":[{"expr":"sum by (endpoint) (rate(demo_http_request_duration_seconds_sum[5m])) / clamp_min(sum by (endpoint) (rate(demo_http_request_duration_seconds_count[5m])), 0.001)","legendFormat":"{{endpoint}}","refId":"A"}],"datasource":{"type":"prometheus","uid":"molab-prometheus"}},
+    {"type":"stat","title":"Postgres up","gridPos":{"h":4,"w":4,"x":0,"y":8},"id":3,"targets":[{"expr":"demo_postgres_up","refId":"A"}],"datasource":{"type":"prometheus","uid":"molab-prometheus"}},
+    {"type":"stat","title":"Redis up","gridPos":{"h":4,"w":4,"x":4,"y":8},"id":4,"targets":[{"expr":"demo_redis_up","refId":"A"}],"datasource":{"type":"prometheus","uid":"molab-prometheus"}},
+    {"type":"stat","title":"RabbitMQ up","gridPos":{"h":4,"w":4,"x":8,"y":8},"id":5,"targets":[{"expr":"demo_rabbitmq_up","refId":"A"}],"datasource":{"type":"prometheus","uid":"molab-prometheus"}},
+    {"type":"timeseries","title":"Probe duration seconds","gridPos":{"h":8,"w":12,"x":12,"y":8},"id":6,"targets":[{"expr":"probe_duration_seconds","legendFormat":"{{instance}}","refId":"A"}],"datasource":{"type":"prometheus","uid":"molab-prometheus"}}
   ],
   "schemaVersion": 39,
   "tags": ["molab","api"],

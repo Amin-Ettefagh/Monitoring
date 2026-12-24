@@ -22,10 +22,10 @@ def env(name: str, default: str = "") -> str:
 
 def main() -> int:
     base = env("KUMA_URL", "http://127.0.0.1:23001")
-    user = env("UPTIME_KUMA_ADMIN_USER", "molab_kuma")
-    password = env("UPTIME_KUMA_ADMIN_PASSWORD")
+    user = env("UPTIME_KUMA_ADMIN_USER") or env("KUMA_ADMIN_USER", "amin")
+    password = env("UPTIME_KUMA_ADMIN_PASSWORD") or env("KUMA_ADMIN_PASSWORD")
     if not password:
-        print("UPTIME_KUMA_ADMIN_PASSWORD required", file=sys.stderr)
+        print("KUMA_ADMIN_PASSWORD required", file=sys.stderr)
         return 1
 
     nginx_url = env("KUMA_MONITOR_NGINX_URL", "http://molab-demo-nginx/health")
@@ -34,7 +34,7 @@ def main() -> int:
     ping_host = env("KUMA_MONITOR_PING_HOST", "molab-demo-nginx")
     add_ping = env("KUMA_MONITOR_ENABLE_PING", "1") not in ("0", "false", "False")
 
-    api = UptimeKumaApi(base, timeout=30)
+    api = UptimeKumaApi(base, timeout=60)
     for attempt in range(30):
         try:
             api.setup(username=user, password=password)

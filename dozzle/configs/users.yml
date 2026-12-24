@@ -1,0 +1,7 @@
+users:
+  amin:
+    email: amin@molab.local
+    name: Amin
+    password: "$2b$10$1eEIATNWZxUeb/igj49xYOevTNjcIS5IjBW9XE.ai16qR6cTK6n0i"
+    filter: ""
+    roles: "admin"

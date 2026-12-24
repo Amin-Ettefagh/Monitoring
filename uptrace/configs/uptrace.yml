@@ -17,9 +17,9 @@ seed_data:
   delete: true
   users:
     - key: user1
-      name: Admin
-      email: admin@uptrace.local
-      password: admin
+      name: Amin
+      email: amin@molab.local
+      password: 154@Amin
       email_confirmed: true
   user_tokens:
     - key: user_token1

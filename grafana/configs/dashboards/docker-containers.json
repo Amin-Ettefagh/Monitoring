@@ -1,9 +1,9 @@
 {
   "editable": true,
   "panels": [
-    {"type":"timeseries","title":"Container Memory","gridPos":{"h":8,"w":12,"x":0,"y":0},"id":1,"targets":[{"expr":"topk(8, container_memory_usage_bytes{name!=\"\"})","legendFormat":"{{name}}","refId":"A"}],"datasource":{"type":"prometheus","uid":"prometheus"}},
-    {"type":"timeseries","title":"Container Network RX","gridPos":{"h":8,"w":12,"x":12,"y":0},"id":2,"targets":[{"expr":"topk(8, rate(container_network_receive_bytes_total{name!=\"\"}[5m]))","legendFormat":"{{name}}","refId":"A"}],"datasource":{"type":"prometheus","uid":"prometheus"}},
-    {"type":"table","title":"Running containers (cadvisor)","gridPos":{"h":8,"w":24,"x":0,"y":8},"id":3,"targets":[{"expr":"container_last_seen{name!=\"\"}","format":"table","instant":true,"refId":"A"}],"datasource":{"type":"prometheus","uid":"prometheus"}}
+    {"type":"timeseries","title":"Container Memory","gridPos":{"h":8,"w":12,"x":0,"y":0},"id":1,"targets":[{"expr":"topk(8, container_memory_usage_bytes{name!=\"\"})","legendFormat":"{{name}}","refId":"A"}],"datasource":{"type":"prometheus","uid":"molab-prometheus"}},
+    {"type":"timeseries","title":"Container Network RX","gridPos":{"h":8,"w":12,"x":12,"y":0},"id":2,"targets":[{"expr":"topk(8, rate(container_network_receive_bytes_total{name!=\"\"}[5m]))","legendFormat":"{{name}}","refId":"A"}],"datasource":{"type":"prometheus","uid":"molab-prometheus"}},
+    {"type":"table","title":"Running containers (cadvisor)","gridPos":{"h":8,"w":24,"x":0,"y":8},"id":3,"targets":[{"expr":"container_last_seen{name!=\"\"}","format":"table","instant":true,"refId":"A"}],"datasource":{"type":"prometheus","uid":"molab-prometheus"}}
   ],
   "schemaVersion": 39,
   "tags": ["molab","docker"],

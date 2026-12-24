@@ -12,6 +12,8 @@ Get-Content ".env" | ForEach-Object {
 
 $port = if ($env:UPTIME_KUMA_PORT) { $env:UPTIME_KUMA_PORT } else { "23001" }
 $env:KUMA_URL = "http://127.0.0.1:$port"
+if ($env:KUMA_ADMIN_USER -and -not $env:UPTIME_KUMA_ADMIN_USER) { $env:UPTIME_KUMA_ADMIN_USER = $env:KUMA_ADMIN_USER }
+if ($env:KUMA_ADMIN_PASSWORD -and -not $env:UPTIME_KUMA_ADMIN_PASSWORD) { $env:UPTIME_KUMA_ADMIN_PASSWORD = $env:KUMA_ADMIN_PASSWORD }
 
 Write-Host "Waiting for Uptime Kuma on $($env:KUMA_URL) ..."
 $ready = $false

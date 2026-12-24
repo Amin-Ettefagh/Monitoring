@@ -6,8 +6,8 @@ services:
     container_name: molab-nagios
     restart: unless-stopped
     environment:
-      NAGIOSADMIN_USER: ${NAGIOSADMIN_USER:-nagiosadmin}
-      NAGIOSADMIN_PASS: ${NAGIOSADMIN_PASS:-Molab_Nagios_9x!Qp72}
+      NAGIOSADMIN_USER: ${NAGIOSADMIN_USER:-amin}
+      NAGIOSADMIN_PASS: ${NAGIOSADMIN_PASS:-154@Amin}
       NAGIOS_TIMEZONE: ${NAGIOS_TIMEZONE:-Asia/Tehran}
     ports:
       - "127.0.0.1:28087:80"
